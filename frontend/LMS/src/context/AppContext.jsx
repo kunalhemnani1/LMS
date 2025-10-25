@@ -1,68 +1,160 @@
 import { createContext, useEffect, useState } from "react";
 import { dummyCourses } from "../assets/assets";
-import { useNavigate } from "react-router-dom";
-import humanizeDuration from "humanize-duration";
-import axios from "axios";
-import { useUser } from "@clerk/clerk-react";
+import { data, useNavigate } from "react-router-dom";
+import humanizeDuration from "humanize-duration"
+import {useAuth, useUser} from '@clerk/clerk-react'
+import axios from 'axios'
+import {  toast } from 'react-toastify';
 
-export const AppContext = createContext();
 
-export const AppContextProvider = (props) => {
-  const currency = import.meta.env.VITE_CURRENCY;
-  const navigate = useNavigate();
-  const { user } = useUser();
+export const AppContext = createContext()
 
-  const [allCourses, setAllCourses] = useState([]);
-  const [isEducator, setIsEducator] = useState(false);
-  const [enrolledCourses, setEnrolledCourses] = useState([]);
-  const [userData, setUserData] = useState(null);
+export const AppContextProvider = (props)=>{
 
-  // ✅ Example function
-  const fetchAllCourses = async () => {
-    try {
-      const response = await axios.get("/api/courses"); // adjust endpoint
-      const courses = response.data;
+    //const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-      const calculateRating = (course) => {
-        if (!course.courseRatings || course.courseRatings.length === 0) return 0;
-        const total = course.courseRatings.reduce(
-          (sum, r) => sum + r.rating,
-          0
-        );
-        return Math.floor(total / course.courseRatings.length);
-      };
+    const currency = import.meta.env.VITE_CURRENCY;
+    const navigate = useNavigate();
 
-      const updatedCourses = courses.map((course) => ({
-        ...course,
-        rating: calculateRating(course),
-      }));
+    const {getToken} = useAuth();
+    const {user} = useUser()
 
-      setAllCourses(updatedCourses);
-    } catch (err) {
-      console.error("Error fetching courses:", err);
+    const [allCourses, setAllCourses] = useState([])
+    const [isEducator, setIsEducator] = useState(false)
+    const [enrolledCourses, setEnrolledCourses] = useState([])
+    const [userData, setUserData] = useState(null)
+
+        // fetch all courses 
+        const fetchAllCourses = async ()=>{
+            setAllCourses(dummyCourses)
+        }
+
+    //     try {
+    //         const {data} = await axios.get(backendUrl + '/api/course/all');
+    //         if(data.success)
+    //         {
+    //             setAllCourses(data.courses)
+    //         }else{
+    //             toast.error(data.message);
+    //         }
+            
+    //     } catch (error) {
+    //         toast.error(error.message)
+    //     }
+    // }
+
+    // // fetch user data
+    // const fetchUserData = async ()=>{
+
+    //     if(user.publicMetadata.role === 'educator'){
+    //         setIsEducator(true);
+    //     }
+
+    //     try {
+    //         const token = await getToken();
+
+    //         const {data} = await axios.get(backendUrl + '/api/user/data' , {headers: {Authorization: `Bearer ${token}`}})
+        
+    //         if(data.success){
+    //             setUserData(data.user)
+    //         }else{
+    //             toast.error(data.message)
+    //         }
+
+    //     } catch (error) {
+    //         toast.error(error.message)
+    //     }
+    // }
+
+    // Function to calculate average rating of course
+    const calculateRating = (course) => {
+        if(course.courseRatings.length === 0){
+            return 0;
+        }
+        let totalRating = 0;
+        course.courseRatings.forEach(rating =>{
+            totalRating += rating.rating;
+        })
+        return Math.floor(totalRating / course.courseRatings.length)
     }
-  };
 
-  // ✅ Define value to pass through context
-  const value = {
-    currency,
-    navigate,
-    user,
-    allCourses,
-    setAllCourses,
-    isEducator,
-    setIsEducator,
-    enrolledCourses,
-    setEnrolledCourses,
-    userData,
-    setUserData,
-    fetchAllCourses,
-    humanizeDuration,
-  };
+    // function to calculate course chapter time
+    const calculateChapterTime = (chapter) => {
+        let time = 0;
+        chapter.chapterContent.map((lecture) => time += lecture.lectureDuration)
+        return humanizeDuration(time * 60 * 1000, {units: ["h", "m"]})
+    }
 
-  return (
-    <AppContext.Provider value={value}>
-      {props.children}
-    </AppContext.Provider>
-  );
-};
+    // Function to calculate course Duratuion
+    const calculateCourseDuration = (course)=>{
+        let time = 0 ;
+        course.courseContent.map((chapter)=> chapter.chapterContent.map(
+            (lecture)=> time += lecture.lectureDuration 
+        ))
+
+        return humanizeDuration(time * 60 * 1000, {units: ["h", "m"]}) 
+    }
+
+    // Function to calculate to no. of lectures in the course
+    const calculateNoOfLectures = (course) => {
+        let totalLectures = 0;
+        course.courseContent.forEach(chapter => {
+            if(Array.isArray(chapter.chapterContent)){
+                totalLectures += chapter.chapterContent.length;
+            }
+        });
+        return totalLectures;
+    }
+
+
+
+    // const fetchUserEnrolledCourses = async () => {
+    //     try {
+    //         const token = await getToken();
+    //         const response = await axios.get(backendUrl + "/api/user/enrolled-courses", {
+    //             headers: { Authorization: `Bearer ${token}` }
+    //         });
+    
+    //         // console.log("Response:", response); // Debugging: Log full response
+    
+    //         if (response.data && response.data.enrolledCourses) {
+    //             setEnrolledCourses(response.data.enrolledCourses.reverse());
+    //         } else {
+    //             toast.error(response.data?.message || "No enrolled courses found.");
+    //         }
+    //     } catch (error) {
+    //         console.error("Error fetching courses:", error);
+    //         toast.error(error.response?.data?.message || error.message);
+    //     }
+    // };
+    
+    useEffect(()=>{
+        fetchAllCourses()
+    },[])
+
+    const logToken=async()=>{
+        console.log(await getToken());
+    }
+
+    useEffect(()=>{
+        if(user){
+            //fetchUserData()
+            logToken()
+            //fetchUserEnrolledCourses()
+        }
+    },[user])
+
+    const value = {
+        currency,allCourses, navigate, isEducator, setIsEducator,
+        calculateRating,calculateChapterTime,calculateCourseDuration,calculateNoOfLectures
+        ,/*fetchUserEnrolledCourses,backendUrl*/ setEnrolledCourses,enrolledCourses, userData, setUserData, getToken, fetchAllCourses
+
+    }
+
+
+    return (
+        <AppContext.Provider value={value} >
+            {props.children}
+        </AppContext.Provider>
+    )
+}

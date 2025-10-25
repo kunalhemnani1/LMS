@@ -1,9 +1,10 @@
 import { Webhook } from "svix";
-import User from "../models/User";
+import User from "../models/User.js";
+
 
 export const clerkWebhooks=async(req,res)=>{
     try{
-        const whook=new Webhook(process.env.CLERK_WEBHOOK_SECRET)
+        const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
 
         await whook.verify(JSON.stringify(req.body),{
             "svix-id":req.headers["svix-id"],
@@ -11,7 +12,7 @@ export const clerkWebhooks=async(req,res)=>{
             "webhook-signature":req.headers["svix-signature"]
         })
 
-        const {data,type}=req.body;
+        const {data,type}=req.body ;
 
         switch(type){
             case 'user.created':{
@@ -26,7 +27,7 @@ export const clerkWebhooks=async(req,res)=>{
                  break;
                 }
             case 'user.updsted':{
-                const userData={
+                const userData={ 
                     email:data.email_address[0].email_address,
                     name:data.first_name + " " + data.last_name,
                     imageUrl:data.image_url,
