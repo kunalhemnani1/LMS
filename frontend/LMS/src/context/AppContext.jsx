@@ -127,9 +127,14 @@ export const AppContextProvider = (props)=>{
     //         toast.error(error.response?.data?.message || error.message);
     //     }
     // };
+
+    const fetchUserEnrolledCourses = async()=>{
+        setEnrolledCourses(dummyCourses)
+    }
     
     useEffect(()=>{
         fetchAllCourses()
+        fetchUserEnrolledCourses()
     },[])
 
     const logToken=async()=>{
@@ -147,7 +152,7 @@ export const AppContextProvider = (props)=>{
     const value = {
         currency,allCourses, navigate, isEducator, setIsEducator,
         calculateRating,calculateChapterTime,calculateCourseDuration,calculateNoOfLectures
-        ,/*fetchUserEnrolledCourses,backendUrl*/ setEnrolledCourses,enrolledCourses, userData, setUserData, getToken, fetchAllCourses
+        ,fetchUserEnrolledCourses,/*backendUrl*/ setEnrolledCourses,enrolledCourses, userData, setUserData, getToken, fetchAllCourses
 
     }
 
