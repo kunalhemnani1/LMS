@@ -3,7 +3,7 @@ import { AppContext } from '../../context/AppContext'
 import Loading from '../../components/student/Loading'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import Logger from "../../components/student/Logger.jsx";
+import Logger from "../../components/Logger.jsx";
 
 
 const MyCourses = () => {

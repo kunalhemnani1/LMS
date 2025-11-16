@@ -1,8 +1,11 @@
 import {clerkClient} from '@clerk/express'
 import {v2 as cloudinary} from 'cloudinary'
 import Course from '../models/Course.js' 
+import { Purchase } from '../models/Purchase.js'
+import User from '../models/User.js'
 
 export const updateRoleToEducator=async (req,res)=>{
+    console.log(req);
     try{
         const userId=req.auth.userId
         await clerkClient.users.updateUserMetadata(userId,{
@@ -10,9 +13,9 @@ export const updateRoleToEducator=async (req,res)=>{
                 role:'educator',
             }
         })
-        resizeBy.json({success:true,message:"You can publish a course now"})
+        res.json({success:true,message:"You can publish a course now"})
     } catch(error){
-        resizeBy.json({success:false,message:error.message})
+        res.json({success:false,message:error.message})
     }
 }
 
@@ -96,6 +99,7 @@ export const educatorDashboardData = async(req,res) =>{
 // Get Enrolled Students Data with purchase data
 
 export const getEnrolledStudentsData = async(req,res) =>{
+    console.log(req);
     try {
         const educator = req.auth.userId;
         const courses = await Course.find({educator})

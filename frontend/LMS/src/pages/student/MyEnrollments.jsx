@@ -17,6 +17,43 @@ const MyEnrollments = () => {
     calculateNoOfLectures,
   }=useContext(AppContext);
 
+  const[progressArray,setProgressArray]=useState([])
+
+  const getCourseProgress=async()=>{
+    try{
+      const token=await getToken();
+      const tempProgressArray=await Promise.all(
+        enrolledCourses.map(async(course)=>{
+          const {data}=await axios.post(`${backendUrl}/api/user/get-course-progress`,{courseId:course._id},{headeers:{Authorization:`Beared ${token}`}})
+          console.log("dta", data.progressData);
+          
+          let totalLectures=calculateNoOfLectures(course);
+          const lectureCompleted=data.progressData ? data.progressData.lectureCompleted.length : 0;
+          return {totalLectures,lectureCompleted}
+        })
+      );
+      setProgressArray(tempProgressArray);
+    }catch(error){
+      toast.error(error.message);
+    }
+  };
+
+  useEffect(()=>{
+    if(UserData){
+      fetchUserEnrolledCourses()
+    }
+  },[UserData])
+
+  useEffect(()=>{
+    if(UserData){
+      if(enrolledCourses.length>0)
+      {
+        getCourseProgress()
+      }
+    }
+  },[enrolledCourses])
+
+  
   return (
     <div>
       <div className='md:px-36 px-8 pt-10'>

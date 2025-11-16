@@ -1,14 +1,13 @@
 import { Webhook } from "svix";
 import User from "../models/User.js";
-import Stripe from "stripe";
-import { request, response } from "express";
-import { Purchase } from "../models/purchase.js";
+import { Purchase } from "../models/Purchase.js";
 import Course from "../models/Course.js";
 
 
 export const clerkWebhooks=async(req,res)=>{
     try{
-        const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
+        const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET);
+        const payload = JSON.stringify(req.body); 
 
         await whook.verify(JSON.stringify(req.body),{
             "svix-id":req.headers["svix-id"],

@@ -4,7 +4,7 @@ import Loading from '../../components/student/Loading'
 import { AppContext } from '../../context/AppContext'
 import { toast } from 'react-toastify'
 import axios from 'axios'
-import Logger from "../../components/student/Logger.jsx";
+import Logger from "../../components/Logger.jsx";
 
 const StudentsEnrolled = () => {
 
@@ -34,7 +34,6 @@ const StudentsEnrolled = () => {
   useEffect(()=>{
     if(isEducator){
       fetchEnrolledStudents();
-
     }
   },[isEducator])
 

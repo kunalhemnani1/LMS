@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { assets } from "../../assets/assets";
 import { Link } from "react-router-dom";
 
-import SocialIcons from "./SocialIcons.jsx";
+import SocialIcons from "../SocialIcons.jsx";
 
 const Footer = () => {
 	// Added subscription state

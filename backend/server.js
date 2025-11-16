@@ -17,7 +17,9 @@ const app=express();
 
 //connect DB
 await connectDB();
+console.log("heheh")
 await connectCloudinary();
+app.use((req,res,next)=>{console.log("rewq");})
 
 // middlewares
 app.use(cors());
@@ -31,7 +33,7 @@ app.use('/api/course',express.json(),courseRouter)
 app.use('/api/user',express.json(),userRouter)
 app.post('/stripe', express.raw({type: 'application/json'}), stripeWebhooks);
 
-const PORT=process.env.PORT || 5000;
+const PORT=5000;
 
 app.listen(PORT,()=>{
     console.log(`Server is running on ${PORT}`);

@@ -10,7 +10,7 @@ export const getAllCourse=async(req,res)=>{
     }
 }
 
-//Get Course Id
+//Get Course by Id
 export const getCourseId=async(req,res)=>{
     const{id}=req.params
     try{

@@ -11,7 +11,7 @@ export const AppContext = createContext()
 
 export const AppContextProvider = (props)=>{
 
-    //const backendUrl = import.meta.env.VITE_BACKEND_URL;
+    const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
     const currency = import.meta.env.VITE_CURRENCY;
     const navigate = useNavigate();
@@ -26,45 +26,42 @@ export const AppContextProvider = (props)=>{
 
         // fetch all courses 
         const fetchAllCourses = async ()=>{
-            setAllCourses(dummyCourses)
+        try {
+            const {data} = await axios.get(backendUrl + '/api/course/all');
+            if(data.success)
+            {
+                setAllCourses(data.courses)
+            }else{
+                toast.error(data.message);
+            }
+            
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
+
+    // fetch user data
+    const fetchUserData = async ()=>{
+
+        if(user.publicMetadata.role === 'educator'){
+            setIsEducator(true);
         }
 
-    //     try {
-    //         const {data} = await axios.get(backendUrl + '/api/course/all');
-    //         if(data.success)
-    //         {
-    //             setAllCourses(data.courses)
-    //         }else{
-    //             toast.error(data.message);
-    //         }
-            
-    //     } catch (error) {
-    //         toast.error(error.message)
-    //     }
-    // }
+        try {
+            const token = await getToken();
 
-    // // fetch user data
-    // const fetchUserData = async ()=>{
-
-    //     if(user.publicMetadata.role === 'educator'){
-    //         setIsEducator(true);
-    //     }
-
-    //     try {
-    //         const token = await getToken();
-
-    //         const {data} = await axios.get(backendUrl + '/api/user/data' , {headers: {Authorization: `Bearer ${token}`}})
+            const {data} = await axios.get(backendUrl + '/api/user/data' , {headers: {Authorization: `Bearer ${token}`}})
         
-    //         if(data.success){
-    //             setUserData(data.user)
-    //         }else{
-    //             toast.error(data.message)
-    //         }
+            if(data.success){
+                setUserData(data.user)
+            }else{
+                toast.error(data.message)
+            }
 
-    //     } catch (error) {
-    //         toast.error(error.message)
-    //     }
-    // }
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
 
     // Function to calculate average rating of course
     const calculateRating = (course) => {
@@ -108,29 +105,26 @@ export const AppContextProvider = (props)=>{
 
 
 
-    // const fetchUserEnrolledCourses = async () => {
-    //     try {
-    //         const token = await getToken();
-    //         const response = await axios.get(backendUrl + "/api/user/enrolled-courses", {
-    //             headers: { Authorization: `Bearer ${token}` }
-    //         });
+    const fetchUserEnrolledCourses = async () => {
+        try {
+            const token = await getToken();
+            const response = await axios.get(backendUrl + "/api/user/enrolled-courses", {
+                headers: { Authorization: `Bearer ${token}` }
+            });
     
-    //         // console.log("Response:", response); // Debugging: Log full response
+            // console.log("Response:", response); // Debugging: Log full response
     
-    //         if (response.data && response.data.enrolledCourses) {
-    //             setEnrolledCourses(response.data.enrolledCourses.reverse());
-    //         } else {
-    //             toast.error(response.data?.message || "No enrolled courses found.");
-    //         }
-    //     } catch (error) {
-    //         console.error("Error fetching courses:", error);
-    //         toast.error(error.response?.data?.message || error.message);
-    //     }
-    // };
+            if (response.data && response.data.enrolledCourses) {
+                setEnrolledCourses(response.data.enrolledCourses.reverse());
+            } else {
+                toast.error(response.data?.message || "No enrolled courses found.");
+            }
+        } catch (error) {
+            console.error("Error fetching courses:", error);
+            toast.error(error.response?.data?.message || error.message);
+        }
+    };
 
-    const fetchUserEnrolledCourses = async()=>{
-        setEnrolledCourses(dummyCourses)
-    }
     
     useEffect(()=>{
         fetchAllCourses()
@@ -143,16 +137,16 @@ export const AppContextProvider = (props)=>{
 
     useEffect(()=>{
         if(user){
-            //fetchUserData()
+            fetchUserData()
             logToken()
-            //fetchUserEnrolledCourses()
+            fetchUserEnrolledCourses()
         }
     },[user])
 
     const value = {
         currency,allCourses, navigate, isEducator, setIsEducator,
         calculateRating,calculateChapterTime,calculateCourseDuration,calculateNoOfLectures
-        ,fetchUserEnrolledCourses,/*backendUrl*/ setEnrolledCourses,enrolledCourses, userData, setUserData, getToken, fetchAllCourses
+        ,fetchUserEnrolledCourses,backendUrl,setEnrolledCourses,enrolledCourses, userData, setUserData, getToken, fetchAllCourses
 
     }
 

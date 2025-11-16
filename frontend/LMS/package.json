@@ -11,8 +11,9 @@
   },
   "dependencies": {
     "@clerk/clerk-react": "^5.48.1",
+    "@formspree/react": "^3.0.0",
     "@tailwindcss/vite": "^4.1.13",
-    "axios": "^1.12.2",
+    "axios": "^1.13.0",
     "framer-motion": "^12.23.22",
     "humanize-duration": "^3.33.1",
     "phosphor-react": "^1.4.1",

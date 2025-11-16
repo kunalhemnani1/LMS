@@ -46,6 +46,59 @@ useEffect(()=>{
 	getCourseProgress();
   },[])
 
+  const markedLectureAsCompleted=async(lectureId)=>{
+	try{
+		const token=await getToken();
+		const {data}=await axios.post(backendUrl+'/api/user/update-course-progress',{courseId,lectureId},{headers:{Authorization:`Bearer ${token}`}})
+
+		if(data.success){
+			toast.success(data.message)
+			getCourseProgress()
+		}else{
+			toast.error(data.message)
+		}
+	}catch(error){
+		toast.error(error.message)
+	}
+  }
+
+  const getCourseProgress=async()=>{
+	try{
+		const token=await getToken();
+		const {data}=await axios.post(backendUrl + '/api/user/get-course-progress',{courseId},{headers:{Authorization:`Bearer ${token}`}})
+
+		if(data.success){
+			setProgressData(data.progressData)
+			toast.success(dataa.message)
+		}else{
+			toast.error(error.message)
+		}
+	}catch(error){
+		toast.error(error.message)
+	}
+}
+
+const handleRate=async(rating)=>{
+	try{
+		const token=await getToken();
+		const {data}=await axios.post(backendUrl + '/api/user/add-rating',{courseId,rating},{Authorization:`Bearer ${token}`})
+		console.log("data",data);
+
+		if(data.success){
+			toast.success(data.message)
+			fetchUserEnrolledCourses();
+		}else{
+			toast.error(data.message)
+		}
+	}catch(error)
+	{
+		toast.error(error.message)
+	}
+}
+
+useEffect(()=>{
+	getCourseProgress();
+  },[])
 
   return courseData ? (
 		<>

@@ -4,7 +4,7 @@ import { assets, dummyDashboardData } from "../../assets/assets";
 import Loading from "../../components/student/Loading";
 import { toast } from "react-toastify";
 import axios from "axios";
-import Logger from "../../components/student/Logger";
+import Logger from "../../components/Logger";
 
 
 const Dashboard = () => {
