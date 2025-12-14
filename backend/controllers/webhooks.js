@@ -6,16 +6,11 @@ import Course from "../models/Course.js";
 
 export const clerkWebhooks=async(req,res)=>{
     try{
+        const payload = req.body; 
+        const headers = req.headers;
         const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET);
-        const payload = JSON.stringify(req.body); 
 
-        await whook.verify(JSON.stringify(req.body),{
-            "svix-id":req.headers["svix-id"],
-            "svix-timestamp":req.headers["svix-timestamp"],
-            "webhook-signature":req.headers["svix-signature"]
-        })
-
-        const {data,type}=req.body ;
+        const {data,type}=await whook.verify(payload,headers); 
 
         switch(type){
             case 'user.created':{
@@ -35,7 +30,7 @@ export const clerkWebhooks=async(req,res)=>{
                     name:data.first_name + " " + data.last_name,
                     imageUrl:data.image_url,
                 }
-                await User.findByIdAndDelete(data.id,userData)
+                await User.findByIdAndUpdate(data.id,userData)
                 res.json({})
                 break;
             }
@@ -47,7 +42,8 @@ export const clerkWebhooks=async(req,res)=>{
             default: return res.status(400).json({ success: false, message: "Unhandled event type" });
         }
     }catch(error){
-        res.json({success:false,message:error.message})
+        console.log(error);
+        res.status(400).json({success:false,message:error.message})
     }
 };
 

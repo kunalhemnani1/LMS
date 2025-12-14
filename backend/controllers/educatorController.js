@@ -1,13 +1,12 @@
-import {clerkClient} from '@clerk/express'
+import {clerkClient,getAuth} from '@clerk/express'
 import {v2 as cloudinary} from 'cloudinary'
 import Course from '../models/Course.js' 
 import { Purchase } from '../models/Purchase.js'
 import User from '../models/User.js'
 
 export const updateRoleToEducator=async (req,res)=>{
-    console.log(req);
     try{
-        const userId=req.auth.userId
+        const userId=getAuth(req).userId
         await clerkClient.users.updateUserMetadata(userId,{
             publicMetadata:{
                 role:'educator',
@@ -25,7 +24,7 @@ export const addCourse = async(req,res)=>{
     try{
         const {courseData}=req.body
         const imageFile=req.file 
-        const educatorId=req.auth.userId
+        const educatorId=getAuth(req).userId;
 
         if(!imageFile){
             return res.json({success:false,message:'Thumbnail Not Attached'})
@@ -47,7 +46,7 @@ export const addCourse = async(req,res)=>{
 //Get Educator Courses
 export const getEducatorCourses=async(req,res)=>{
     try{
-        const educator=req.auth.userId
+        const educator=getAuth(req).userId
         const courses=await Course.find({educator})
         res.json({success:true,courses})
     } catch(error){
@@ -59,7 +58,7 @@ export const getEducatorCourses=async(req,res)=>{
 
 export const educatorDashboardData = async(req,res) =>{
     try {
-        const educator = req.auth.userId
+        const educator = getAuth(req).userId
 
         const courses = await Course.find({educator});
         const totalCourses = courses.length;
@@ -101,7 +100,7 @@ export const educatorDashboardData = async(req,res) =>{
 export const getEnrolledStudentsData = async(req,res) =>{
     console.log(req);
     try {
-        const educator = req.auth.userId;
+        const educator = getAuth(req).userId;
         const courses = await Course.find({educator})
         const courseIds = courses.map(course => course._id)
 

@@ -185,7 +185,7 @@ const AddCourse = () => {
             <label htmlFor="thumbnailImage" className='flex items-center gap-3'>
               <img src={assets.file_upload_icon} alt="file_upload_icon"  className='p-3 bg-blue-500 rounded'/>
               <input type="file" id='thumbnailImage' onChange={e => setImage(e.target.files[0])} accept="image/*" hidden />
-              <img className='max-h-10' src={image ? URL.createObjectURL(image) : ''} alt="" />
+              <img className='max-h-10' src={image ? URL.createObjectURL(image) : ''}  />
             </label>
           </div>
 
@@ -203,13 +203,13 @@ const AddCourse = () => {
               <div key={chapterIndex} className='bg-white border rounded-lg mb-4'>
                 <div className='flex justify-between items-center p-4 border-b'>
                   <div className='flex items-center'>
-                  <img onClick={()=> handleChapter('toggle', chapter.chapterId)} width={14} className={`mr-2 cursor-pointer transition-all ${chapter.collapsed && "-rotate-90"}`} src={assets.dropdown_icon} alt="" />
+                  <img onClick={()=> handleChapter('toggle', chapter.chapterId)} width={14} className={`mr-2 cursor-pointer transition-all ${chapter.collapsed && "-rotate-90"}`} src={assets.dropdown_icon}  />
                   <span className='font-semibold'> {chapterIndex + 1} {chapter.chapterTitle} </span>
 
                   </div>
                   <span className='text-gray-500'>{chapter.chapterContent.length} Lectures</span>
 
-                  <img onClick={()=> handleChapter('remove',chapter.chapterId)} className='cursor-pointer'  src={assets.cross_icon} alt="" />
+                  <img onClick={()=> handleChapter('remove',chapter.chapterId)} className='cursor-pointer'  src={assets.cross_icon}  />
 
 
                 </div>
@@ -218,7 +218,7 @@ const AddCourse = () => {
                     {chapter.chapterContent.map((lecture,lectureIndex)=>(
                       <div key={lectureIndex} className='flex justify-between items-center mb-2'>
                         <span>{lectureIndex + 1} {lecture.lectureTitle} - {lecture.lectureDuration} mins - <a href={lecture.lectureUrl} target='_blank' className='text-blue-500'>Link</a> - {lecture.isPreviewFree ? 'Free Preview' : 'Paid'} </span>
-                        <img onClick={()=> handleLecture('remove', chapter.chapterId, lectureIndex)} src={assets.cross_icon} alt="" className='cursor-pointer'/>
+                        <img onClick={()=> handleLecture('remove', chapter.chapterId, lectureIndex)} src={assets.cross_icon}  className='cursor-pointer'/>
                       </div>
                     ))}
                     <div onClick={()=> handleLecture('add', chapter.chapterId)} className='inline-flex bg-gray-100 p-2 rounded cursor-pointer mt-2'>+ Add Lectures</div>
@@ -279,7 +279,7 @@ const AddCourse = () => {
                     <button className='w-full bg-blue-400 text-white px-4py2
                      rounded' onClick={addLecture} type='button'>Add</button>
 
-                     <img onClick={()=> setShowPopup(false)} className='absolute top-4 right-4 w-4 cursor-pointer' src={assets.cross_icon} alt="" />
+                     <img onClick={()=> setShowPopup(false)} className='absolute top-4 right-4 w-4 cursor-pointer' src={assets.cross_icon}  />
 
 
                   </div>

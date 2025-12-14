@@ -1,4 +1,4 @@
-import express from 'express'
+import express, { application } from 'express'
 import cors from 'cors'
 import 'dotenv/config'
 import connectDB from './configs/mongodb.js';
@@ -10,6 +10,8 @@ import connectCloudinary from './configs/cloudinary.js';
 import courseRouter from './routes/courseRoute.js';
 import userRouter from './routes/userRoutes.js';
 import Stripe from 'stripe';
+import morgan from 'morgan';
+import bodyParser from 'body-parser';
 
 
 
@@ -22,12 +24,13 @@ await connectCloudinary();
 app.use((req,res,next)=>{console.log("rewq");})
 
 // middlewares
+app.use(morgan('tiny'));
 app.use(cors());
 app.use(clerkMiddleware);
 
 //Routes
 app.get('/',(req,res)=>res.send("API Working"))
-app.post('/clerk',express.json(),clerkWebhooks)
+app.post('/clerk',bodyParser.raw({type:"application/json"}),clerkWebhooks)
 app.use('/api/educator',express.json(),educatorRouter)
 app.use('/api/course',express.json(),courseRouter)
 app.use('/api/user',express.json(),userRouter)

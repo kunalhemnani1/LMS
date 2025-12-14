@@ -7,13 +7,14 @@ import Stripe from "stripe"
 // Get User Data
 export const getUserData=async(req,res)=>{
     try{
-        const userId = req.auth.userId
+        const userId = getAuth(req).userId
         const user = await User.findById(userId)
         if(!user)
         {
             res.json({success:false,message:"User not found!"})
         }
-        res.json({success:true,user});
+        else
+            res.json({success:true,user});
     }catch(error){
         res.json({success:false,message:error.message})
     }
@@ -22,10 +23,10 @@ export const getUserData=async(req,res)=>{
 // User enrolled course with lecture link
 export const userEnrolledCourses=async(req,res)=>{
     try{
-        const userId=req.auth.userId
+        const userId=getAuth(req).userId
         const userData=await User.findById(userId).populate('enrolledCourses')
 
-        res.json({success:true,userEnrolledCourses:user.enrolledCourses})
+        res.json({success:true,userEnrolledCourses:userData.enrolledCourses})
     }catch(error){
         res.json({success:false,message:error.message})
     }
@@ -36,7 +37,7 @@ export const purchaseCourse=async(req,res)=>{
     try{
         const {courseId}=req.body
         const {origin}=req.headers
-        const userId=req.auth.userId;
+        const userId=getAuth(req).userId;
 
         const userData=await User.findById(userId)
         const courseData=await Course.findById(courseId)
@@ -90,7 +91,7 @@ export const purchaseCourse=async(req,res)=>{
 
 export const updateUserCourseProgress = async(req,res)=>{
     try {
-        const userId = req.auth.userId
+        const userId = getAuth(req).userId
         const {courseId, lectureId} = req.body
         const progressData = await CourseProgress.findOne({userId, courseId})
 
@@ -121,7 +122,7 @@ export const updateUserCourseProgress = async(req,res)=>{
 
 export const getUserCourseProgress=async(req,res)=>{
     try{
-        const userId=req.auth.userId
+        const userId=getAuth(req).userId
         const {courseId}=req.body
         const progressData=await CourseProgress.findOne({userId,courseId})
         res.json({success:true,progressData})
@@ -134,7 +135,7 @@ export const getUserCourseProgress=async(req,res)=>{
 
 export const addUserRating=async(req,res)=>{
     try{
-        const userId=req.auth.userId
+        const userId=getAuth(req).userId
         const {courseId,rating}=req.body
 
         if(!courseId || !userId || !rating || rating<1 || rating>5)
